@@ -288,7 +288,7 @@ use_session.default <- function(x, app_root = NULL, ...) {
   if (
     length(x) != 1 ||
       is.na(x) ||
-      !grepl("^session-[0-9]{6}-[0-9]{6}-[^\\-]+-[A-Z0-9]{4}$", x)
+      !grepl(SESSION_PATTERN, x)
   ) {
     stop("Invalid session ID")
   }
@@ -811,7 +811,7 @@ session_setopt <- function(..., .list = NULL, namespace = "default") {
   cat(sprintf("RAVE session <%s>\n", session_id))
   timestamp <- sub("\\-[a-zA-Z0-9]{4}$", "", session_id)
   timestamp <- strsplit(timestamp, "-")[[1]]
-  tz <- timestamp[[4]]
+  tz <- paste(timestamp[-c(1, 2, 3)], collapse = "-")
   timestamp <- paste(timestamp[c(2, 3)], collapse = "-")
   timestamp <- strptime(timestamp, "%y%m%d-%H%M%S")
   timestamp <- strftime(timestamp, usetz = FALSE)
@@ -838,7 +838,7 @@ remove_session <- function(x) {
 
 #' @export
 remove_session.default <- function(x) {
-  if (grepl("^session-[0-9]{6}-[0-9]{6}-[^\\-]+-[A-Z0-9]{4}$", x)) {
+  if (grepl(SESSION_PATTERN, x)) {
     session_path <- file.path(session_root(), x)
     if (dir.exists(session_path)) {
       unlink(session_path, recursive = TRUE)
@@ -850,7 +850,7 @@ remove_session.default <- function(x) {
 
 #' @export
 `remove_session.rave-dash-session` <- function(x) {
-  if (grepl("^session-[0-9]{6}-[0-9]{6}-[^\\-]+-[A-Z0-9]{4}$", x$session_id)) {
+  if (grepl(SESSION_PATTERN, x$session_id)) {
     session_path <- file.path(session_root(), x$session_id)
     if (dir.exists(session_path)) {
       unlink(session_path, recursive = TRUE)
@@ -880,10 +880,10 @@ list_session <- function(
 
   path <- resolve_app_root(path)
   dirs <- list.dirs(path = path, full.names = FALSE, recursive = FALSE)
-  sel <- grepl("^session-[0-9]{6}-[0-9]{6}-[^\\-]+-[A-Z0-9]{4}$", dirs)
+  sel <- grepl(SESSION_PATTERN, dirs)
   session_ids <- dirs[sel]
   if (order != "none") {
-    timestamps <- sub("\\-[^\\-]+\\-[a-zA-Z0-9]{4}$", "", session_ids)
+    timestamps <- sub("\\-[+-]{0,}[^\\-]+\\-[a-zA-Z0-9]{4}$", "", session_ids)
     timestamps <- strptime(timestamps, "session-%y%m%d-%H%M%S")
     order <- order(timestamps, decreasing = order == "descend", na.last = TRUE)
     session_ids <- session_ids[order]
@@ -911,7 +911,7 @@ start_session <- function(
     }
     if (!inherits(session, "rave-dash-session")) {
       if (length(session) != 1 || is.na(session) ||
-         !grepl("^session-[0-9]{6}-[0-9]{6}-[^\\-]+-[A-Z0-9]{4}$", session)) {
+         !grepl(SESSION_PATTERN, session)) {
         stop("`start_session`: Invalid `session`.")
       }
       session <- tryCatch({

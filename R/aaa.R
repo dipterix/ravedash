@@ -5,6 +5,9 @@
 #' @importFrom checkmate assert
 NULL
 
+SESSION_PATTERN <- "^session-[0-9]{6}-[0-9]{6}-[+-]{0,}[^\\-]+-[A-Z0-9]{4}$"
+
+
 gray_label_color <- "#c8c9ca"
 
 # ansi_regex <- "(?:(?:\\x{001b}\\[)|\\x{009b})(?:(?:[0-9]{1,3})?(?:(?:;[0-9]{0,3})*)?[A-M|f-m])|\\x{001b}[A-M]" # nolint: line_length_linter.
