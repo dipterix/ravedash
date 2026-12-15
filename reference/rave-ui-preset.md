@@ -208,12 +208,13 @@ presets_loader_sync_project_subject(
 
 - hint:
 
-  hints for agents (see `shidashi::input_hint_classes`): whether they
-  ask the user for an input before loading data or running the analysis,
-  keep its default, or leave it alone. Each preset has its own defaults
-  (for example, loader inputs are `"loader_mandatory"`); give one
-  unnamed value for every input of the preset, or values named by input
-  ID to override some of them, for example
+  hints for agents (see
+  [`shidashi::input_hint_classes`](https://dipterix.org/shidashi/reference/register_io.html)):
+  whether they ask the user for an input before loading data or running
+  the analysis, keep its default, or leave it alone. Each preset has its
+  own defaults (for example, loader inputs are `"loader_mandatory"`);
+  give one unnamed value for every input of the preset, or values named
+  by input ID to override some of them, for example
   `c(loader_epoch_name__trial_starts = "loader_optional")`
 
 - env:
