@@ -331,10 +331,15 @@ launch_session <- function(
 
   path_module_config <- file.path(sess$app_path, "modules.yaml")
   path_module_config_backup <- file.path(sess$app_path, "modules_backup.yaml")
+  path_comments <- file.path(R_user_dir("raveio", which = "data"), "comments", sess$session_id)
 
   if (!file.exists(path_module_config_backup)) {
     file.copy(path_module_config, path_module_config_backup)
   }
+  if (!dir.exists(path_comments)) {
+    dir.create(path_comments, showWarnings = FALSE, recursive = TRUE)
+  }
+  path_comments <- gsub("[/|\\\\]+", "/", normalizePath(path_comments, winslash = "/"))
 
   sidebar_open <- options$sidebar_open
   if (length(sidebar_open) != 1) {
@@ -553,8 +558,8 @@ launch_session <- function(
 
   writeLines(c(
     sprintf(
-      'shidashi::template_settings$set("root_path" = "%s")',
-      x$app_path
+      'shidashi::template_settings$set("root_path" = "%s", "comment_path" = "%s")', 
+      x$app_path, path_comments
     ),
     "shidashi::adminlte_ui()"
   ),
@@ -591,6 +596,7 @@ launch_session <- function(
     if ("server_name" %in% names(formals(shidashi::render))) {
       shidashi_args$server_name <- strftime(Sys.time(), "RAVE-server-%y%m%dT%H%M%S")
     }
+    
     do.call(shidashi::render, shidashi_args)
   }
 
