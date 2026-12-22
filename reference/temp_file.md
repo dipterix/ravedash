@@ -72,7 +72,7 @@ to remove package-based cache.
 ``` r
 
 temp_dir()
-#> [1] "/var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T//RtmpxUzsr2"
+#> [1] "/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T//Rtmpqh721u"
 temp_dir(persist = "package-cache")
 #> [1] "/Users/runner/rave_data/cache_dir//package-cache"
 ```
