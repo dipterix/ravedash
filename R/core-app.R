@@ -331,7 +331,7 @@ launch_session <- function(
 
   path_module_config <- file.path(sess$app_path, "modules.yaml")
   path_module_config_backup <- file.path(sess$app_path, "modules_backup.yaml")
-  path_comments <- file.path(R_user_dir("raveio", which = "data"), "comments", sess$session_id)
+  path_comments <- file.path(ravepipeline::raveio_getopt("comment_dir", default = "~/rave_data/comment_dir/"), sess$session_id)
 
   if (!file.exists(path_module_config_backup)) {
     file.copy(path_module_config, path_module_config_backup)
