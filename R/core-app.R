@@ -529,7 +529,8 @@ launch_session <- function(
       if (file.exists(.(profile_path))) {
         source(.(profile_path), local = TRUE)
       }
-      shidashi::template_settings$set(root_path = .(x$app_path))
+      # shidashi::template_settings$set(root_path = .(x$app_path))
+      shidashi::template_settings$set(root_path = .(x$app_path), comment_path = .(path_comments))
       Sys.setenv(
         "RAVEDASH_SESSION_ID" = .(x$session_id),
         "RSTUDIO_PANDOC" = .(pandoc)
