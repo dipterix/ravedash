@@ -1,5 +1,8 @@
 # ravedash 0.1.4
 
+* `new_session()` gains a `session_id` argument to create a session with a given ID; the ID must have the same format as the generated ones, and must not be used by an existing session
+* Session IDs with characters that are illegal in file names, such as slashes, are invalid; previously `use_session()` and `remove_session()` could follow such IDs to folders outside of the session root
+* Fixed `remove_session()` when a session object is stored under a non-default `app_root`: the session is removed from its own folder instead of the default session root
 * Preset inputs carry hints for `MCP` agents (see `shidashi::input_hint_classes`): loader inputs such as the project, subject, epoch, trial window, reference, and electrodes are `loader_mandatory` (agents ask the user before loading data), analysis inputs such as condition groups, baseline windows, and analysis ranges are `analysis_mandatory`, and the inputs that create subjects are `loader_forbidden`. Presets gain a `hint` argument to override them, by input ID or for all inputs of a preset; requires `shidashi` 0.2.0.17
 * Module servers report to agents whether the data loader is open (`@state$loader_opened` in `shidashi`'s `shiny_input_info`), so agents do not ask loader questions once the data are loaded
 

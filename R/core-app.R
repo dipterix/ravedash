@@ -58,6 +58,31 @@ resolve_app_root <- function(app_root, ensure = FALSE) {
   app_root
 }
 
+# Make sure `session_id` can be used to create a new session: raises an error
+# if the ID does not match `SESSION_PATTERN`, or if the session already exists
+# under `app_root`; otherwise returns the ID
+assert_session_id <- function(session_id, app_root = NULL) {
+  if (
+    !is.character(session_id) ||
+      length(session_id) != 1 ||
+      !grepl(SESSION_PATTERN, session_id)
+  ) {
+    stop(
+      "Invalid session ID: it must look like ",
+      "\"session-261227-031350-EST-AB12\" (date, time, time zone, and ",
+      "four upper-case letters or digits), without characters that are ",
+      "illegal in file names, such as \"/\"."
+    )
+  }
+
+  app_path <- file.path(resolve_app_root(app_root), session_id)
+  if (file.exists(app_path)) {
+    stop(sprintf("Session [%s] already exists at: %s", session_id, app_path))
+  }
+
+  invisible(session_id)
+}
+
 #' @name rave-session
 #' @title Create, register, list, and remove 'RAVE' sessions
 #' @param update logical, whether to update to latest 'RAVE' template
@@ -65,6 +90,13 @@ resolve_app_root <- function(app_root, ensure = FALSE) {
 #' \code{list_session} to list all existing sessions
 #' @param path,app_root root path to store the sessions; default is the
 #' \code{"tensor_temp_path"} in \code{\link[ravepipeline]{raveio_getopt}}
+#' @param session_id identification string of the new session; default is
+#' \code{NULL}, which generates the string automatically. If specified, the
+#' string must look like \code{"session-261227-031350-EST-AB12"} (date, time,
+#' time zone, and four upper-case letters or digits), without characters that
+#' are illegal in file names, such as \code{"/"}, and must not be used by any
+#' existing session under \code{app_root}. The date and time are taken as the
+#' creation time of the session, for example, when sorting the sessions
 #' @param host host 'IP' address, default is 'localhost'
 #' @param port port to listen
 #' @param options additional options, including \code{jupyter},
@@ -115,7 +147,9 @@ resolve_app_root <- function(app_root, ensure = FALSE) {
 #' \item{\code{list_session}}{returns a list of all existing session objects
 #' under the session root}
 #' \item{\code{remove_session}}{returns a logical whether the corresponding
-#' session has been found and removed}
+#' session has been found and removed. Session objects are removed from where
+#' they are stored, while identification strings are only searched under the
+#' default root path}
 #' }
 #'
 #' @examples
@@ -139,7 +173,7 @@ resolve_app_root <- function(app_root, ensure = FALSE) {
 #' }
 #'
 #' @export
-new_session <- function(update = FALSE, app_root = NULL) {
+new_session <- function(update = FALSE, app_root = NULL, session_id = NULL) {
 
   # o <- ravepipeline::pipeline_root()
   # on.exit({
@@ -172,10 +206,14 @@ new_session <- function(update = FALSE, app_root = NULL) {
   }
 
   # create a temporary repository
-  session_id <- paste0(
-    strftime(Sys.time(), "session-%y%m%d-%H%M%S-%Z-"),
-    toupper(rand_string(4))
-  )
+  if (is.null(session_id)) {
+    session_id <- paste0(
+      strftime(Sys.time(), "session-%y%m%d-%H%M%S-%Z-"),
+      toupper(rand_string(4))
+    )
+  } else {
+    assert_session_id(session_id, app_root = app_root)
+  }
   app_root <- resolve_app_root(app_root, ensure = TRUE)
   app_path <- file.path(app_root, session_id)
 
@@ -858,7 +896,8 @@ remove_session.default <- function(x) {
 #' @export
 `remove_session.rave-dash-session` <- function(x) {
   if (grepl(SESSION_PATTERN, x$session_id)) {
-    session_path <- file.path(session_root(), x$session_id)
+    # the session might not be under the default session root
+    session_path <- file.path(dirname(x$app_path), x$session_id)
     if (dir.exists(session_path)) {
       unlink(session_path, recursive = TRUE)
       return(invisible(TRUE))

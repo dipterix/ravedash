@@ -5,7 +5,10 @@
 #' @importFrom checkmate assert
 NULL
 
-SESSION_PATTERN <- "^session-[0-9]{6}-[0-9]{6}-[+-]{0,}[^\\-]+-[A-Z0-9]{4}$"
+# Session IDs are folder names: the time zone part accepts anything except
+# hyphens and characters that are illegal in file names. Do not limit it to
+# letters: time zones may look like `-03`, `+0530`, or may be spelled out
+SESSION_PATTERN <- "^session-[0-9]{6}-[0-9]{6}-[+-]{0,}[^-/\\\\:*?\"<>|[:cntrl:]]+-[A-Z0-9]{4}$"
 
 
 gray_label_color <- "#c8c9ca"

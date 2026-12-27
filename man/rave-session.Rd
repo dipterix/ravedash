@@ -15,7 +15,7 @@
 \alias{session_log}
 \title{Create, register, list, and remove 'RAVE' sessions}
 \usage{
-new_session(update = FALSE, app_root = NULL)
+new_session(update = FALSE, app_root = NULL, session_id = NULL)
 
 use_session(x, ...)
 
@@ -66,6 +66,14 @@ session_log(x, max_lines = 200, modules = NULL)
 }
 \arguments{
 \item{update}{logical, whether to update to latest 'RAVE' template}
+
+\item{session_id}{identification string of the new session; default is
+\code{NULL}, which generates the string automatically. If specified, the
+string must look like \code{"session-261227-031350-EST-AB12"} (date, time,
+time zone, and four upper-case letters or digits), without characters that
+are illegal in file names, such as \code{"/"}, and must not be used by any
+existing session under \code{app_root}. The date and time are taken as the
+creation time of the session, for example, when sorting the sessions}
 
 \item{..., .list}{named list of key-value pairs of session options. The
 keys must be characters, and values must be simple data types (such as
@@ -143,7 +151,9 @@ or raise an error if the session is missing}
 \item{\code{list_session}}{returns a list of all existing session objects
 under the session root}
 \item{\code{remove_session}}{returns a logical whether the corresponding
-session has been found and removed}
+session has been found and removed. Session objects are removed from where
+they are stored, while identification strings are only searched under the
+default root path}
 }
 }
 \description{
