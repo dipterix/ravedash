@@ -2,6 +2,21 @@
 
 ## ravedash 0.1.4
 
+- [`new_session()`](https://dipterix.org/ravedash/reference/rave-session.md)
+  gains a `session_id` argument to create a session with a given ID; the
+  ID must have the same format as the generated ones, and must not be
+  used by an existing session
+- Session IDs with characters that are illegal in file names, such as
+  slashes, are invalid; previously
+  [`use_session()`](https://dipterix.org/ravedash/reference/rave-session.md)
+  and
+  [`remove_session()`](https://dipterix.org/ravedash/reference/rave-session.md)
+  could follow such IDs to folders outside of the session root
+- Fixed
+  [`remove_session()`](https://dipterix.org/ravedash/reference/rave-session.md)
+  when a session object is stored under a non-default `app_root`: the
+  session is removed from its own folder instead of the default session
+  root
 - Preset inputs carry hints for `MCP` agents (see
   [`shidashi::input_hint_classes`](https://dipterix.org/shidashi/reference/register_io.html)):
   loader inputs such as the project, subject, epoch, trial window,

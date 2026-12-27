@@ -5,7 +5,7 @@ Create, register, list, and remove 'RAVE' sessions
 ## Usage
 
 ``` r
-new_session(update = FALSE, app_root = NULL)
+new_session(update = FALSE, app_root = NULL, session_id = NULL)
 
 use_session(x, ...)
 
@@ -60,6 +60,16 @@ session_log(x, max_lines = 200, modules = NULL)
 - update:
 
   logical, whether to update to latest 'RAVE' template
+
+- session_id:
+
+  identification string of the new session; default is `NULL`, which
+  generates the string automatically. If specified, the string must look
+  like `"session-261227-031350-EST-AB12"` (date, time, time zone, and
+  four upper-case letters or digits), without characters that are
+  illegal in file names, such as `"/"`, and must not be used by any
+  existing session under `app_root`. The date and time are taken as the
+  creation time of the session, for example, when sorting the sessions
 
 - ..., .list:
 
@@ -191,7 +201,8 @@ session_log(x, max_lines = 200, modules = NULL)
 - `remove_session`:
 
   returns a logical whether the corresponding session has been found and
-  removed
+  removed. Session objects are removed from where they are stored, while
+  identification strings are only searched under the default root path
 
 ## Examples
 
